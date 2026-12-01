@@ -170,7 +170,7 @@ function renderClue() {
     text.textContent = 'The first clue opens on 1 December.'
   } else if (gameEnded) {
     title.textContent = 'GBI Advent has ended'
-    text.textContent = 'Look for the results in January’s Outbreak.'
+    text.textContent = 'The results will be announced in January.'
   } else {
     text.textContent = 'Today’s clue is on its way. Refresh to check for it.'
   }
