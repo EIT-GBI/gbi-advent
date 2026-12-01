@@ -12,11 +12,11 @@ Use `node scripts/calendar.mjs edit DAY` to change a clue or answer, and `node s
 
 Use **Admin · Copy Slack post** in the footer to prepare the current day's channel message. The post links to the app for submissions.
 
-The answer form uses the same Formspree endpoint as cire.works. Find Advent submissions in the Formspree inbox by the `GBI Advent 2026` challenge field or the `GBI Advent · Day` subject. Use the team name and day to group entries when tallying. To dedicate a separate Formspree form to Advent, change the action on `#answer-form` in `site/index.html`.
+Open `gbi_advent_answers` in the Supabase Table Editor or export its rows for scoring. Each row includes the team, clue day, answer and timestamp. Earlier Formspree answers stay in the Formspree inbox.
 
-## Shared team roster
+## Supabase
 
-Use a Supabase Free project. Run `supabase/teams.sql` in its SQL Editor to create the roster. Add the project URL and its publishable key as the repository’s `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` Actions variables, then run the Pages workflow. The browser uses Supabase to list and register team names. Formspree continues to receive answers. Seed existing teams manually in the table editor if you want earlier Formspree participants to appear before they next use the page.
+Use a Supabase Free project. Run `supabase/teams.sql`, then `supabase/answers.sql` in its SQL Editor. Add the project URL and its publishable key as the repository's `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` Actions variables, then run the Pages workflow. The browser can list and register team names and submit answers. Organisers can read answers in the Supabase dashboard.
 
 ## GitHub Pages
 

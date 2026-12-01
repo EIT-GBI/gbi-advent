@@ -20,6 +20,7 @@ const teamInput = byId('team-name')
 const rosterStatus = byId('roster-status')
 const storageKey = 'pathogen-advent-2026-team'
 let sending = false
+let pendingSubmission
 
 const teamKey = name => name.toLowerCase()
 function enteredName() {
@@ -29,11 +30,12 @@ function enteredName() {
 
 function updateFields() {
   const name = enteredName()
-  guess.disabled = !current || !name
+  guess.disabled = !current || !name || !roster
   answerButton.disabled = guess.disabled || sending
-  byId('answer-context').textContent = name
+  const teamGuidance = name
     ? 'Submitting for ' + name + '.'
     : 'Enter or select a team name to unlock the answer field.'
+  byId('answer-context').textContent = roster ? teamGuidance : 'Online submissions are awaiting setup.'
   for (const [key, button] of teamButtons) {
     button.setAttribute('aria-pressed', String(key === teamKey(name)))
   }
@@ -173,7 +175,7 @@ teamForm.addEventListener('submit', async event => {
 answerForm.addEventListener('submit', async event => {
   event.preventDefault()
   const name = enteredName()
-  if (sending || !current || !name) return
+  if (sending || !current || !name || !roster) return
   const answer = guess.value.trim()
   if (!answer) {
     answerStatus.textContent = 'Enter an answer.'
@@ -181,35 +183,40 @@ answerForm.addEventListener('submit', async event => {
     return
   }
 
-  const submission = new FormData()
-  submission.set('_subject', 'GBI Advent · Day ' + current.day)
-  submission.set('challenge', 'GBI Advent 2026')
-  submission.set('team', teamNames.get(teamKey(name)) ?? name)
-  submission.set('day', String(current.day))
-  submission.set('clue_date', current.release)
-  submission.set('answer', answer)
+  const team = teamNames.get(teamKey(name)) ?? name
+  if (!pendingSubmission || teamKey(pendingSubmission.p_team_name) !== teamKey(team) || pendingSubmission.p_answer !== answer) {
+    pendingSubmission = {
+      p_submission_id: crypto.randomUUID(),
+      p_team_name: team,
+      p_day: current.day,
+      p_answer: answer,
+    }
+  }
 
   sending = true
   guess.readOnly = true
   updateFields()
   answerStatus.textContent = 'Sending…'
   try {
-    const response = await fetch(answerForm.action, {
+    const response = await fetch(roster.submitUrl, {
       method: 'POST',
-      body: submission,
-      headers: { Accept: 'application/json' },
+      headers: { apikey: roster.key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(pendingSubmission),
+      signal: AbortSignal.timeout(8_000),
     })
     if (response.status === 429) {
       answerStatus.textContent = 'The form is busy. Wait a minute and try again.'
       return
     }
     if (!response.ok) throw new Error('Submission failed.')
-    rememberTeam(name)
+    const registeredTeam = await response.json()
+    pendingSubmission = undefined
+    rememberTeam(registeredTeam)
+    teamNames.set(teamKey(registeredTeam), registeredTeam)
+    if (enteredName() === name) teamInput.value = registeredTeam
     guess.value = ''
+    renderRoster()
     answerStatus.textContent = 'Answer received for Day ' + current.day + '.'
-    if (roster && !await registerTeam(name)) {
-      teamStatus.textContent = 'The roster could not add your team. Use Save team to retry.'
-    }
   } catch {
     answerStatus.textContent = 'The answer could not be sent. Please try again.'
   } finally {
