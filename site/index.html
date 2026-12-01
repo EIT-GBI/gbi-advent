@@ -8,6 +8,7 @@
   <title>GBI Advent</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./clues.js" defer></script>
+  <script src="./roster-config.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -15,16 +16,26 @@
     <header class="masthead">
       <div class="brand">
         <div class="tree" aria-hidden="true">✦<i></i><i></i><i></i><i></i></div>
-        <div><h1><span>GBI</span> Advent</h1><p>December 2026 challenge</p></div>
+        <h1><span>GBI</span> Advent</h1>
       </div>
-      <dl class="edition"><dt>London time</dt><dd id="edition-date">December 2026</dd></dl>
+      <details class="help">
+        <summary aria-label="How it works" title="How it works">?</summary>
+        <div class="help-body">
+          <h2>How it works</h2>
+          <ol>
+            <li>Enter a team name or pick one from the roster.</li>
+            <li>Answer the clue on the page. A new clue appears each day in December.</li>
+            <li>The team with the most correct answers wins. Results appear in January’s <em>Outbreak</em>.</li>
+          </ol>
+        </div>
+      </details>
     </header>
 
     <nav aria-label="Challenge sections">
       <a href="#clue">Daily clue</a>
       <a href="#answer">Submit answer</a>
-      <a href="#calendar">Calendar</a>
       <a href="#team">Your team</a>
+      <a href="#teams">All teams</a>
     </nav>
 
     <div class="dashboard">
@@ -33,27 +44,20 @@
         <div class="panel-body clue-body">
           <p class="clue-date" id="clue-date"></p>
           <h3 id="clue-title">Today’s clue</h3>
-          <p id="clue-text">Loading the calendar…</p>
+          <p id="clue-text">Loading today’s clue…</p>
         </div>
       </section>
       <section class="panel" id="answer" aria-labelledby="answer-heading">
         <h2 id="answer-heading">Submit an answer</h2>
         <div class="panel-body">
           <p id="answer-context" class="helper" hidden></p>
-          <p id="answer-unavailable">Select a released clue to submit an answer.</p>
+          <p id="answer-unavailable">The answer form opens with today’s clue.</p>
           <form id="answer-form" action="https://formspree.io/f/xlgqovnv" method="post" hidden>
             <label for="guess">Your team’s answer</label>
-            <input id="guess" maxlength="300" required>
-            <button type="submit">Submit answer</button>
+            <input id="guess" maxlength="300" aria-describedby="answer-context" required disabled>
+            <button type="submit" disabled>Submit answer</button>
           </form>
           <output id="answer-status" role="status"></output>
-        </div>
-      </section>
-      <section class="panel" id="calendar" aria-labelledby="calendar-heading">
-        <h2 id="calendar-heading">December calendar <span id="release-count"></span></h2>
-        <div class="panel-body">
-          <div class="calendar" id="days" aria-label="December clue dates"></div>
-          <p class="calendar-key"><span>●</span> Released <span>◼</span> Upcoming</p>
         </div>
       </section>
       <section class="panel" id="team" aria-labelledby="team-heading">
@@ -61,16 +65,18 @@
         <div class="panel-body">
           <form id="enrollment">
             <label for="team-name">Team name</label>
-            <input id="team-name" maxlength="80" required>
+            <input id="team-name" maxlength="80" aria-describedby="team-hint" required>
             <button type="submit">Save team</button>
           </form>
+          <p id="team-hint" class="helper">Team names appear in the public roster.</p>
           <output id="team-status" role="status"></output>
-          <h3 class="rules-title">How it works</h3>
-          <ul class="rules">
-            <li>Choose a released clue in the December calendar.</li>
-            <li>Save your team name once. We’ll include it with each answer.</li>
-            <li>The team with the most correct answers wins. Results appear in January’s <em>Outbreak</em>.</li>
-          </ul>
+        </div>
+      </section>
+      <section class="panel" id="teams" aria-labelledby="teams-heading">
+        <h2 id="teams-heading">All teams <span id="team-count"></span></h2>
+        <div class="panel-body">
+          <p id="roster-status">Loading teams…</p>
+          <ul id="team-list" aria-label="Select a team"></ul>
         </div>
       </section>
     </div>

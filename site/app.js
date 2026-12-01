@@ -4,139 +4,194 @@ const labelDate = new Intl.DateTimeFormat('en-GB', {
 })
 const byId = id => document.getElementById(id)
 const today = londonDate.format(new Date())
-const released = (window.publishedClues ?? []).filter(entry => entry.release <= today)
-const byDay = new Map(released.map(entry => [entry.day, entry]))
-const current = released.find(entry => entry.release === today)
-const dayButtons = new Map()
+const current = (window.publishedClues ?? []).find(entry => entry.release === today)
+const gameEnded = today > '2026-12-31'
+const roster = window.adventRoster
+const teamNames = new Map()
+const teamButtons = new Map()
 const answerForm = byId('answer-form')
+const answerButton = answerForm.querySelector('button')
 const answerStatus = byId('answer-status')
+const guess = byId('guess')
+const teamForm = byId('enrollment')
+const saveTeamButton = teamForm.querySelector('button')
 const teamStatus = byId('team-status')
 const teamInput = byId('team-name')
+const rosterStatus = byId('roster-status')
 const storageKey = 'pathogen-advent-2026-team'
-const gameEnded = today > '2026-12-31'
-let selected
-let team = ''
 let sending = false
 
-function formatDate(date) {
-  return labelDate.format(new Date(date + 'T12:00:00Z'))
+const teamKey = name => name.toLowerCase()
+function enteredName() {
+  const name = teamInput.value.trim()
+  return teamInput.validity.valid && name.length <= 80 ? name : ''
 }
 
-function renderClue(entry) {
-  selected = entry
-  for (const [day, button] of dayButtons) {
-    button.setAttribute('aria-pressed', String(day === entry?.day))
-  }
-
-  const clue = byId('clue-text')
-  const unavailable = byId('answer-unavailable')
-  byId('clue-date').textContent = formatDate(entry?.release ?? today)
-  byId('clue-title').textContent = entry ? 'Day ' + entry.day : 'Today’s clue'
-  if (entry) {
-    clue.textContent = entry.clue
-  } else if (today < '2026-12-01') {
-    clue.textContent = 'The first clue opens on 1 December.'
-  } else {
-    clue.textContent = 'Today’s clue is on its way. Choose an earlier date or refresh later.'
-  }
-
-  const canAnswer = Boolean(entry) && !gameEnded
-  answerForm.hidden = !canAnswer
-  unavailable.hidden = canAnswer
-  unavailable.textContent = gameEnded ? 'December submissions are closed.' : 'Select a released clue to submit an answer.'
-  byId('answer-context').hidden = !canAnswer
-  byId('guess').value = ''
-  answerStatus.textContent = ''
-  renderTeam()
-}
-
-function renderTeam() {
-  if (selected) {
-    const guidance = team ? ('Submitting for ' + team + '.') : 'Save your team name below to enter.'
-    byId('answer-context').textContent = 'Day ' + selected.day + ' · ' + guidance
+function updateFields() {
+  const name = enteredName()
+  guess.disabled = !current || !name
+  answerButton.disabled = guess.disabled || sending
+  byId('answer-context').textContent = name
+    ? 'Submitting for ' + name + '.'
+    : 'Enter or select a team name to unlock the answer field.'
+  for (const [key, button] of teamButtons) {
+    button.setAttribute('aria-pressed', String(key === teamKey(name)))
   }
 }
 
-byId('edition-date').textContent = formatDate(today)
-byId('release-count').textContent = released.length + ' of 31 released'
+function rememberTeam(name) {
+  try {
+    localStorage.setItem(storageKey, name)
+    return true
+  } catch {
+    return false
+  }
+}
 
-for (let day = 1; day <= 31; day++) {
-  const entry = byDay.get(day)
-  const tile = document.createElement(entry ? 'button' : 'span')
-  tile.textContent = day
-  if (entry) {
-    tile.type = 'button'
-    tile.className = 'calendar-day'
-    tile.setAttribute('aria-label', 'Day ' + day + ', ' + formatDate(entry.release))
-    tile.onclick = () => {
-      if (sending || selected?.day === day) return
-      renderClue(entry)
-      if (window.matchMedia('(max-width: 39rem)').matches) {
-        byId('clue').scrollIntoView({ block: 'start' })
-      }
+function renderRoster() {
+  const items = []
+  teamButtons.clear()
+  const names = [...teamNames.entries()].sort(([, first], [, second]) => first.localeCompare(second, 'en-GB'))
+  for (const [key, name] of names) {
+    const item = document.createElement('li')
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = name
+    button.onclick = () => {
+      teamInput.value = name
+      rememberTeam(name)
+      teamStatus.textContent = 'Selected ' + name + '.'
+      updateFields()
     }
-    dayButtons.set(day, tile)
-  } else {
-    tile.title = 'Upcoming'
+    teamButtons.set(key, button)
+    item.append(button)
+    items.push(item)
   }
-  byId('days').append(tile)
+  byId('team-list').replaceChildren(...items)
+  byId('team-count').textContent = String(names.length)
+  rosterStatus.hidden = names.length > 0
+  rosterStatus.textContent = 'Teams will appear after registration.'
+  updateFields()
+}
+
+async function loadRoster() {
+  if (!roster) {
+    rosterStatus.textContent = 'The shared roster is awaiting setup.'
+    return
+  }
+  try {
+    const pageSize = 500
+    for (let offset = 0; ; offset += pageSize) {
+      const url = new URL(roster.url)
+      url.search = new URLSearchParams({ select: 'name', order: 'name.asc', limit: pageSize, offset })
+      const response = await fetch(url, { headers: { apikey: roster.key }, signal: AbortSignal.timeout(8_000) })
+      if (!response.ok) throw new Error('Roster read failed.')
+      const rows = await response.json()
+      for (const { name } of rows) teamNames.set(teamKey(name), name)
+      if (rows.length < pageSize) break
+    }
+    renderRoster()
+  } catch {
+    rosterStatus.hidden = false
+    rosterStatus.textContent = 'The shared roster could not load.'
+  }
+}
+
+async function registerTeam(name) {
+  if (!roster) return false
+  const key = teamKey(name)
+  if (teamNames.has(key)) return true
+
+  try {
+    const response = await fetch(roster.url, {
+      method: 'POST',
+      headers: { apikey: roster.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+      signal: AbortSignal.timeout(8_000),
+    })
+    if (response.status === 409) {
+      await loadRoster()
+      return true
+    }
+    if (!response.ok) return false
+    teamNames.set(key, name)
+    renderRoster()
+    return true
+  } catch {
+    return false
+  }
+}
+
+if (current) {
+  byId('clue-date').textContent = labelDate.format(new Date(current.release + 'T12:00:00Z'))
+  byId('clue-title').textContent = 'Day ' + current.day
+  byId('clue-text').textContent = current.clue
+  answerForm.hidden = false
+  byId('answer-unavailable').hidden = true
+  byId('answer-context').hidden = false
+} else if (today < '2026-12-01') {
+  byId('clue-text').textContent = 'The first clue opens on 1 December.'
+} else if (gameEnded) {
+  byId('clue-title').textContent = 'GBI Advent has ended'
+  byId('clue-text').textContent = 'Look for the results in January’s Outbreak.'
+  byId('answer-unavailable').textContent = 'December submissions are closed.'
+} else {
+  byId('clue-text').textContent = 'Today’s clue is on its way. Refresh to check for it.'
 }
 
 try {
-  team = localStorage.getItem(storageKey) ?? ''
-  teamInput.value = team
+  teamInput.value = localStorage.getItem(storageKey) ?? ''
 } catch {
   teamStatus.textContent = 'This browser can remember your team for this visit.'
 }
+teamInput.addEventListener('input', updateFields)
+updateFields()
+void loadRoster()
 
-byId('enrollment').addEventListener('submit', event => {
+teamForm.addEventListener('submit', async event => {
   event.preventDefault()
-  const name = teamInput.value.trim()
-  if (!name) {
-    teamStatus.textContent = 'Enter a team name.'
-    teamInput.focus()
-    return
-  }
-  team = name
+  const name = enteredName()
+  if (!name || saveTeamButton.disabled) return
   teamInput.value = name
+  const remembered = rememberTeam(name)
+  updateFields()
+  saveTeamButton.disabled = true
   try {
-    localStorage.setItem(storageKey, name)
-    teamStatus.textContent = 'Saved on this device.'
-  } catch {
-    teamStatus.textContent = 'Saved for this visit.'
+    const registered = await registerTeam(name)
+    if (registered) {
+      teamStatus.textContent = 'Team listed in the shared roster.'
+    } else {
+      teamStatus.textContent = remembered
+        ? 'Team saved on this device. The shared roster is unavailable.'
+        : 'Team selected for this visit. The shared roster is unavailable.'
+    }
+  } finally {
+    saveTeamButton.disabled = false
   }
-  renderTeam()
 })
 
 answerForm.addEventListener('submit', async event => {
   event.preventDefault()
-  if (sending || !selected || gameEnded) return
-  if (!team) {
-    answerStatus.textContent = 'Save your team name first.'
-    teamInput.focus()
-    return
-  }
-
-  const guessInput = byId('guess')
-  const guess = guessInput.value.trim()
-  if (!guess) {
+  const name = enteredName()
+  if (sending || !current || !name) return
+  const answer = guess.value.trim()
+  if (!answer) {
     answerStatus.textContent = 'Enter an answer.'
-    guessInput.focus()
+    guess.focus()
     return
   }
 
   const submission = new FormData()
-  submission.set('_subject', 'GBI Advent · Day ' + selected.day)
+  submission.set('_subject', 'GBI Advent · Day ' + current.day)
   submission.set('challenge', 'GBI Advent 2026')
-  submission.set('team', team)
-  submission.set('day', String(selected.day))
-  submission.set('clue_date', selected.release)
-  submission.set('answer', guess)
+  submission.set('team', teamNames.get(teamKey(name)) ?? name)
+  submission.set('day', String(current.day))
+  submission.set('clue_date', current.release)
+  submission.set('answer', answer)
 
-  const button = answerForm.querySelector('button')
   sending = true
-  button.disabled = true
-  guessInput.readOnly = true
+  guess.readOnly = true
+  updateFields()
   answerStatus.textContent = 'Sending…'
   try {
     const response = await fetch(answerForm.action, {
@@ -149,14 +204,18 @@ answerForm.addEventListener('submit', async event => {
       return
     }
     if (!response.ok) throw new Error('Submission failed.')
-    guessInput.value = ''
-    answerStatus.textContent = 'Answer received for Day ' + selected.day + '.'
+    rememberTeam(name)
+    guess.value = ''
+    answerStatus.textContent = 'Answer received for Day ' + current.day + '.'
+    if (roster && !await registerTeam(name)) {
+      teamStatus.textContent = 'The roster could not add your team. Use Save team to retry.'
+    }
   } catch {
     answerStatus.textContent = 'The answer could not be sent. Please try again.'
   } finally {
     sending = false
-    button.disabled = false
-    guessInput.readOnly = false
+    guess.readOnly = false
+    updateFields()
   }
 })
 
@@ -177,8 +236,6 @@ if (current) {
     }
   }
 }
-
-renderClue(current ?? (gameEnded ? released.at(-1) : undefined))
 
 setInterval(() => {
   if (!sending && londonDate.format(new Date()) !== today) window.location.reload()

@@ -23,7 +23,14 @@ if (command === 'build') {
   await mkdir(destination, { recursive: true })
   await cp(new URL('site/', root), destination, { recursive: true })
   await writeFile(new URL('clues.js', destination), 'window.publishedClues = ' + JSON.stringify(clues) + '\n')
-  const assets = ['style.css', 'clues.js', 'app.js']
+  const url = process.env.SUPABASE_URL ?? ''
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? ''
+  if ((url || key) && (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))) {
+    throw new Error('Use a Supabase project URL and a publishable key.')
+  }
+  const roster = url ? { url: new URL('/rest/v1/gbi_advent_teams', url).href, key } : null
+  await writeFile(new URL('roster-config.js', destination), 'window.adventRoster = ' + JSON.stringify(roster) + '\n')
+  const assets = ['style.css', 'clues.js', 'roster-config.js', 'app.js']
   let html = await readFile(new URL('index.html', destination), 'utf8')
   for (const asset of assets) {
     const bytes = await readFile(new URL(asset, destination))
