@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="robots" content="noindex">
-  <title>gbi-advent</title>
+  <title>GBI Advent</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./clues.js" defer></script>
   <script src="./roster-config.js" defer></script>
@@ -15,7 +15,7 @@
   <main class="advent">
     <header class="masthead">
       <div class="tree" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <h1>gbi-advent</h1>
+      <h1>GBI Advent</h1>
       <details class="help">
         <summary aria-label="How it works" title="How it works">?</summary>
         <div class="help-body">
@@ -40,9 +40,21 @@
       <div class="dates" id="calendar-dates"></div>
     </section>
 
-    <section class="card clue" aria-labelledby="clue-title" aria-live="polite">
+    <section class="card clue" aria-labelledby="clue-title">
       <h2 id="clue-title">Today’s clue</h2>
-      <p id="clue-text">Loading today’s clue…</p>
+      <div id="clue-dialogue" class="clue-dialogue">
+        <div class="pokemon-speaker" id="pokemon-speaker" hidden>
+          <button id="pokemon-trigger" type="button" aria-expanded="false" aria-controls="pokemon-stats">
+            <img id="pokemon-portrait" width="80" height="60" alt="">
+          </button>
+          <div class="pokemon-stats" id="pokemon-stats" hidden>
+            <p><strong id="pokemon-name"></strong></p>
+            <p id="pokemon-types"></p>
+            <dl id="pokemon-base-stats" aria-label="Base stats"></dl>
+          </div>
+        </div>
+        <p id="clue-text" aria-live="polite">Loading today’s clue…</p>
+      </div>
     </section>
 
     <section class="card" id="participate" aria-labelledby="participate-heading">

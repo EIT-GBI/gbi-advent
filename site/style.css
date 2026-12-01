@@ -128,6 +128,55 @@ button:disabled { cursor: default; opacity: .65; }
 
 .clue { border-color: #c6d6c3; background: #f1f7eb; }
 #clue-text { font-weight: 600; }
+.clue-dialogue { display: flex; align-items: center; gap: .6rem; }
+.pokemon-speaker { position: relative; flex: 0 0 clamp(3rem, 17vw, 5rem); }
+#pokemon-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  background: transparent;
+}
+#pokemon-trigger:hover, #pokemon-trigger[aria-expanded="true"] { background: #e0edda; }
+#pokemon-portrait { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.pokemon-speaking #clue-text {
+  position: relative;
+  flex: 1;
+  padding: .55rem .7rem;
+  border: 1px solid #c6d6c3;
+  border-radius: .85rem;
+  background: #fffefa;
+}
+.pokemon-speaking #clue-text::before {
+  content: "";
+  position: absolute;
+  left: -.3rem;
+  top: calc(50% - .25rem);
+  width: .5rem;
+  height: .5rem;
+  transform: rotate(45deg);
+  background: inherit;
+  border: solid #c6d6c3;
+  border-width: 0 0 1px 1px;
+}
+.pokemon-stats {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  width: min(13.25rem, 75vw);
+  padding: .55rem .7rem;
+  border: 1px solid #a9c5ad;
+  border-radius: .75rem;
+  background: var(--paper);
+  box-shadow: 0 6px 18px #55401921;
+  font-size: .81rem;
+}
+#pokemon-name { color: var(--pine); font: 700 1.15rem var(--display); }
+#pokemon-types { color: #58654e; }
+#pokemon-base-stats { display: grid; grid-template-columns: 1fr auto; gap: .06rem .6rem; margin: .3rem 0 0; }
+#pokemon-base-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 800; }
 
 form { margin-top: .35rem; }
 label { display: block; font-size: .82rem; font-weight: 800; margin-bottom: .18rem; }
