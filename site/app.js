@@ -4,11 +4,17 @@ const labelDate = new Intl.DateTimeFormat('en-GB', {
 })
 const byId = id => document.getElementById(id)
 const today = londonDate.format(new Date())
-const current = (window.publishedClues ?? []).find(entry => entry.release === today)
+const released = (window.publishedClues ?? []).filter(entry => entry.release <= today)
+const cluesByDay = new Map(released.map(entry => [entry.day, entry]))
+const dateButtons = new Map()
+const current = released.find(entry => entry.release === today)
+let openClue = current ?? released.at(-1)
+let chosenName = ''
 const gameEnded = today > '2026-12-31'
 const roster = window.adventRoster
 const teamNames = new Map()
 const teamButtons = new Map()
+const answerPanel = byId('answer')
 const answerForm = byId('answer-form')
 const answerButton = answerForm.querySelector('button')
 const answerStatus = byId('answer-status')
@@ -28,16 +34,87 @@ function enteredName() {
   return teamInput.validity.valid && name.length <= 80 ? name : ''
 }
 
+function selectedName() {
+  return teamKey(enteredName()) === teamKey(chosenName) ? chosenName : ''
+}
+
 function updateFields() {
-  const name = enteredName()
-  guess.disabled = !current || !name || !roster
-  answerButton.disabled = guess.disabled || sending
-  const teamGuidance = name
-    ? 'Submitting for ' + name + '.'
-    : 'Enter or select a team name to unlock the answer field.'
-  byId('answer-context').textContent = roster ? teamGuidance : 'Online submissions are awaiting setup.'
+  const name = selectedName()
+  const canAnswer = Boolean(current && openClue === current && name && roster)
+  answerPanel.hidden = !canAnswer
+  guess.disabled = !canAnswer
+  answerButton.disabled = !canAnswer || sending
+  byId('answer-context').textContent = name ? 'Answering as ' + name + '.' : ''
   for (const [key, button] of teamButtons) {
     button.setAttribute('aria-pressed', String(key === teamKey(name)))
+  }
+}
+
+function chooseParticipant(name) {
+  chosenName = name
+  teamInput.value = name
+  const saved = rememberTeam(name)
+  updateFields()
+  return saved
+}
+
+function dateLabel(date) {
+  return labelDate.format(new Date(date + 'T12:00:00Z'))
+}
+
+function renderClue() {
+  for (const [day, button] of dateButtons) {
+    button.setAttribute('aria-pressed', String(day === openClue?.day))
+  }
+
+  const title = byId('clue-title')
+  const text = byId('clue-text')
+  if (openClue) {
+    title.textContent = dateLabel(openClue.release)
+    text.textContent = openClue.clue
+  } else if (today < '2026-12-01') {
+    text.textContent = 'The first clue opens on 1 December.'
+  } else if (gameEnded) {
+    title.textContent = 'GBI Advent has ended'
+    text.textContent = 'Look for the results in January’s Outbreak.'
+  } else {
+    text.textContent = 'Today’s clue is on its way. Refresh to check for it.'
+  }
+  updateFields()
+}
+
+function renderCalendar() {
+  const calendar = byId('calendar-dates')
+  const firstWeekday = (new Date('2026-12-01T12:00:00Z').getUTCDay() + 6) % 7
+  for (let slot = 0; slot < firstWeekday; slot++) {
+    const blank = document.createElement('span')
+    blank.className = 'date date-placeholder'
+    blank.setAttribute('aria-hidden', 'true')
+    calendar.append(blank)
+  }
+  for (let day = 1; day <= 31; day++) {
+    const entry = cluesByDay.get(day)
+    const tile = document.createElement(entry ? 'button' : 'span')
+    tile.className = 'date'
+    tile.textContent = day
+    if (day === 24 || day === 25) tile.classList.add('date-festive')
+    if (entry) {
+      tile.type = 'button'
+      tile.classList.add('date-open')
+      tile.setAttribute('aria-label', dateLabel(entry.release))
+      if (entry === current) {
+        tile.classList.add('date-today')
+        tile.setAttribute('aria-current', 'date')
+      }
+      tile.onclick = () => {
+        openClue = entry
+        renderClue()
+      }
+      dateButtons.set(day, tile)
+    } else {
+      tile.title = 'Upcoming clue'
+    }
+    calendar.append(tile)
   }
 }
 
@@ -60,10 +137,8 @@ function renderRoster() {
     button.type = 'button'
     button.textContent = name
     button.onclick = () => {
-      teamInput.value = name
-      rememberTeam(name)
-      teamStatus.textContent = 'Selected ' + name + '.'
-      updateFields()
+      chooseParticipant(name)
+      teamStatus.textContent = 'Playing as ' + name + '.'
     }
     teamButtons.set(key, button)
     item.append(button)
@@ -72,13 +147,13 @@ function renderRoster() {
   byId('team-list').replaceChildren(...items)
   byId('team-count').textContent = String(names.length)
   rosterStatus.hidden = names.length > 0
-  rosterStatus.textContent = 'Teams will appear after registration.'
+  rosterStatus.textContent = 'Participants appear after joining.'
   updateFields()
 }
 
 async function loadRoster() {
   if (!roster) {
-    rosterStatus.textContent = 'The shared roster is awaiting setup.'
+    rosterStatus.textContent = 'The participant list is awaiting setup.'
     return
   }
   try {
@@ -95,7 +170,7 @@ async function loadRoster() {
     renderRoster()
   } catch {
     rosterStatus.hidden = false
-    rosterStatus.textContent = 'The shared roster could not load.'
+    rosterStatus.textContent = 'The participant list could not load.'
   }
 }
 
@@ -124,48 +199,33 @@ async function registerTeam(name) {
   }
 }
 
-if (current) {
-  byId('clue-date').textContent = labelDate.format(new Date(current.release + 'T12:00:00Z'))
-  byId('clue-title').textContent = 'Day ' + current.day
-  byId('clue-text').textContent = current.clue
-  answerForm.hidden = false
-  byId('answer-unavailable').hidden = true
-  byId('answer-context').hidden = false
-} else if (today < '2026-12-01') {
-  byId('clue-text').textContent = 'The first clue opens on 1 December.'
-} else if (gameEnded) {
-  byId('clue-title').textContent = 'GBI Advent has ended'
-  byId('clue-text').textContent = 'Look for the results in January’s Outbreak.'
-  byId('answer-unavailable').textContent = 'December submissions are closed.'
-} else {
-  byId('clue-text').textContent = 'Today’s clue is on its way. Refresh to check for it.'
-}
-
 try {
-  teamInput.value = localStorage.getItem(storageKey) ?? ''
+  chosenName = localStorage.getItem(storageKey) ?? ''
+  teamInput.value = chosenName
 } catch {
-  teamStatus.textContent = 'This browser can remember your team for this visit.'
+  teamStatus.textContent = 'Your browser can remember this name for the current visit.'
 }
-teamInput.addEventListener('input', updateFields)
-updateFields()
+teamInput.addEventListener('input', () => {
+  if (!selectedName()) teamStatus.textContent = ''
+  updateFields()
+})
+renderCalendar()
+renderClue()
 void loadRoster()
 
 teamForm.addEventListener('submit', async event => {
   event.preventDefault()
   const name = enteredName()
   if (!name || saveTeamButton.disabled) return
-  teamInput.value = name
-  const remembered = rememberTeam(name)
-  updateFields()
+  const remembered = chooseParticipant(name)
+  teamStatus.textContent = 'Playing as ' + name + '.'
   saveTeamButton.disabled = true
   try {
     const registered = await registerTeam(name)
-    if (registered) {
-      teamStatus.textContent = 'Team listed in the shared roster.'
-    } else {
+    if (!registered && selectedName() === name) {
       teamStatus.textContent = remembered
-        ? 'Team saved on this device. The shared roster is unavailable.'
-        : 'Team selected for this visit. The shared roster is unavailable.'
+        ? 'Name saved on this device. The participant list is unavailable.'
+        : 'Name selected for this visit. The participant list is unavailable.'
     }
   } finally {
     saveTeamButton.disabled = false
@@ -174,8 +234,8 @@ teamForm.addEventListener('submit', async event => {
 
 answerForm.addEventListener('submit', async event => {
   event.preventDefault()
-  const name = enteredName()
-  if (sending || !current || !name || !roster) return
+  const name = selectedName()
+  if (sending || !current || openClue !== current || !name || !roster) return
   const answer = guess.value.trim()
   if (!answer) {
     answerStatus.textContent = 'Enter an answer.'
@@ -211,9 +271,8 @@ answerForm.addEventListener('submit', async event => {
     if (!response.ok) throw new Error('Submission failed.')
     const registeredTeam = await response.json()
     pendingSubmission = undefined
-    rememberTeam(registeredTeam)
     teamNames.set(teamKey(registeredTeam), registeredTeam)
-    if (enteredName() === name) teamInput.value = registeredTeam
+    if (selectedName() === name) chooseParticipant(registeredTeam)
     guess.value = ''
     renderRoster()
     answerStatus.textContent = 'Answer received for Day ' + current.day + '.'
@@ -230,8 +289,8 @@ if (current) {
   byId('admin').hidden = false
   const draft = byId('clue-draft')
   const pageUrl = new URL(window.location.pathname, window.location.href)
-  draft.value = '*GBI Advent Day ' + current.day + '*\n_' + current.clue
-    + '_\n\nSubmit your team’s answer at ' + pageUrl.href
+  draft.value = '*gbi-advent · ' + dateLabel(current.release) + '*\n_' + current.clue
+    + '_\n\nSubmit your answer at ' + pageUrl.href
   byId('copy-clue').onclick = async () => {
     try {
       await navigator.clipboard.writeText(draft.value)

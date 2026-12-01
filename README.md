@@ -1,6 +1,6 @@
-# GBI Advent
+# gbi-advent
 
-A December 2026 Advent calendar for GBI. Teams enter or select a name, then submit their answer to the day's clue. December submissions include the team name, day, clue date, and answer. The organisers tally correct answers and announce the result in January’s Outbreak.
+A [December 2026 Advent calendar for GBI](https://eit-gbi.github.io/gbi-advent/). Play as a team or as an individual. Choose an open date to read its clue. Choose or save a name to submit an answer to today's clue. December submissions include the team name, day, clue date, and answer. The organisers tally correct answers and announce the result in January’s Outbreak.
 
 ## Run locally
 

@@ -5,89 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="robots" content="noindex">
-  <title>GBI Advent</title>
+  <title>gbi-advent</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./clues.js" defer></script>
   <script src="./roster-config.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <main class="portal">
+  <main class="advent">
     <header class="masthead">
-      <div class="brand">
-        <div class="tree" aria-hidden="true">✦<i></i><i></i><i></i><i></i></div>
-        <h1><span>GBI</span> Advent</h1>
-      </div>
+      <div class="tree" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>gbi-advent</h1>
       <details class="help">
         <summary aria-label="How it works" title="How it works">?</summary>
         <div class="help-body">
           <h2>How it works</h2>
           <ol>
-            <li>Enter a team name or pick one from the roster.</li>
-            <li>Answer the clue on the page. A new clue appears each day in December.</li>
-            <li>The team with the most correct answers wins. Results appear in January’s <em>Outbreak</em>.</li>
+            <li>Play as a team or as an individual. Enter your name or choose it from the list.</li>
+            <li>Pick an open date to read its clue. Submit an answer to today’s clue.</li>
+            <li>The most correct answers win. Results appear in January’s <em>Outbreak</em>.</li>
           </ol>
         </div>
       </details>
     </header>
 
-    <nav aria-label="Challenge sections">
-      <a href="#clue">Daily clue</a>
-      <a href="#answer">Submit answer</a>
-      <a href="#team">Your team</a>
-      <a href="#teams">All teams</a>
-    </nav>
-
-    <div class="dashboard">
-      <section class="panel" id="clue" aria-labelledby="clue-heading">
-        <h2 id="clue-heading">Daily clue</h2>
-        <div class="panel-body clue-body">
-          <p class="clue-date" id="clue-date"></p>
-          <h3 id="clue-title">Today’s clue</h3>
-          <p id="clue-text">Loading today’s clue…</p>
-        </div>
-      </section>
-      <section class="panel" id="answer" aria-labelledby="answer-heading">
-        <h2 id="answer-heading">Submit an answer</h2>
-        <div class="panel-body">
-          <p id="answer-context" class="helper" hidden></p>
-          <p id="answer-unavailable">The answer form opens with today’s clue.</p>
-          <form id="answer-form" method="post" hidden>
-            <label for="guess">Your team’s answer</label>
-            <input id="guess" maxlength="300" aria-describedby="answer-context" required disabled>
-            <button type="submit" disabled>Submit answer</button>
-          </form>
-          <output id="answer-status" role="status"></output>
-        </div>
-      </section>
-      <section class="panel" id="team" aria-labelledby="team-heading">
-        <h2 id="team-heading">Your team</h2>
-        <div class="panel-body">
-          <form id="enrollment">
-            <label for="team-name">Team name</label>
-            <input id="team-name" maxlength="80" aria-describedby="team-hint" required>
-            <button type="submit">Save team</button>
-          </form>
-          <p id="team-hint" class="helper">Team names appear in the public roster.</p>
-          <output id="team-status" role="status"></output>
-        </div>
-      </section>
-      <section class="panel" id="teams" aria-labelledby="teams-heading">
-        <h2 id="teams-heading">All teams <span id="team-count"></span></h2>
-        <div class="panel-body">
-          <p id="roster-status">Loading teams…</p>
-          <ul id="team-list" aria-label="Select a team"></ul>
-        </div>
-      </section>
-    </div>
-
-    <footer>
-      <small>GBI Advent · 1–31 December</small>
-      <div id="admin" hidden>
-        <button id="copy-clue" type="button">Admin · Copy Slack post</button>
-        <output id="clue-status" role="status"></output>
-        <textarea id="clue-draft" aria-label="Slack post" rows="4" readonly hidden></textarea>
+    <section class="card calendar-card" aria-labelledby="calendar-heading">
+      <div class="month">
+        <h2 id="calendar-heading">December</h2>
+        <span>2026</span>
       </div>
+      <div class="weekdays" aria-hidden="true">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="dates" id="calendar-dates"></div>
+    </section>
+
+    <section class="card clue" aria-labelledby="clue-title" aria-live="polite">
+      <h2 id="clue-title">Today’s clue</h2>
+      <p id="clue-text">Loading today’s clue…</p>
+    </section>
+
+    <section class="card" id="participate" aria-labelledby="participate-heading">
+      <h2 id="participate-heading">Who’s playing?</h2>
+      <form id="enrollment">
+        <label for="team-name">Team or individual name</label>
+        <div class="form-row">
+          <input id="team-name" maxlength="80" required>
+          <button type="submit">Use this name</button>
+        </div>
+      </form>
+      <output id="team-status" role="status"></output>
+      <div id="roster">
+        <h3>Participants <span id="team-count"></span></h3>
+        <p id="roster-status">Loading participants…</p>
+        <ul id="team-list" aria-label="Choose a participant"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="answer" aria-labelledby="answer-heading" hidden>
+      <h2 id="answer-heading">Submit an answer</h2>
+      <p id="answer-context"></p>
+      <form id="answer-form" method="post">
+        <label for="guess">Your answer</label>
+        <div class="form-row">
+          <input id="guess" maxlength="300" required>
+          <button type="submit">Submit</button>
+        </div>
+      </form>
+      <output id="answer-status" role="status"></output>
+    </section>
+
+    <footer id="admin" hidden>
+      <button id="copy-clue" type="button">Admin · Copy Slack post</button>
+      <output id="clue-status" role="status"></output>
+      <textarea id="clue-draft" aria-label="Slack post" rows="4" readonly hidden></textarea>
     </footer>
   </main>
 </body>
