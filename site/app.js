@@ -163,7 +163,7 @@ answerForm.addEventListener('submit', async event => {
 if (current) {
   byId('admin').hidden = false
   const draft = byId('clue-draft')
-  const pageUrl = new URL(window.location.pathname, window.location.origin)
+  const pageUrl = new URL(window.location.pathname, window.location.href)
   draft.value = '*GBI Advent Day ' + current.day + '*\n_' + current.clue
     + '_\n\nSubmit your team’s answer at ' + pageUrl.href
   byId('copy-clue').onclick = async () => {
