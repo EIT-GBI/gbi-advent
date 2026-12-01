@@ -5,52 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="robots" content="noindex">
-  <title>Pathogen Advent</title>
+  <title>GBI Advent</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./clues.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <main>
+  <main class="portal">
     <header class="masthead">
-      <div class="tree" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i>
+      <div class="brand">
+        <div class="tree" aria-hidden="true">✦<i></i><i></i><i></i><i></i></div>
+        <div><h1><span>GBI</span> Advent</h1><p>December 2026 challenge</p></div>
       </div>
-      <p class="lab">Parts Lab · December 2026</p>
-      <h1>Pathogen<br>Advent</h1>
-      <p class="intro">A clue each day. DM the organisers with your guesses. The winner will be announced in January’s Outbreak.</p>
+      <dl class="edition"><dt>London time</dt><dd id="edition-date">December 2026</dd></dl>
     </header>
-    <section class="panel daily" aria-labelledby="daily-title">
-      <p id="daily-date" class="date">December 2026</p>
-      <h2 id="daily-title">Today’s clue</h2>
-      <p id="daily-clue">Loading the calendar…</p>
-      <div class="share" id="clue-share" hidden>
-        <button type="button" id="copy-clue">Copy Slack post</button>
+
+    <nav aria-label="Challenge sections">
+      <a href="#clue">Daily clue</a>
+      <a href="#answer">Submit answer</a>
+      <a href="#calendar">Calendar</a>
+      <a href="#team">Your team</a>
+    </nav>
+
+    <div class="dashboard">
+      <section class="panel" id="clue" aria-labelledby="clue-heading">
+        <h2 id="clue-heading">Daily clue</h2>
+        <div class="panel-body clue-body">
+          <p class="clue-date" id="clue-date"></p>
+          <h3 id="clue-title">Today’s clue</h3>
+          <p id="clue-text">Loading the calendar…</p>
+        </div>
+      </section>
+      <section class="panel" id="answer" aria-labelledby="answer-heading">
+        <h2 id="answer-heading">Submit an answer</h2>
+        <div class="panel-body">
+          <p id="answer-context" class="helper" hidden></p>
+          <p id="answer-unavailable">Select a released clue to submit an answer.</p>
+          <form id="answer-form" action="https://formspree.io/f/xlgqovnv" method="post" hidden>
+            <label for="guess">Your team’s answer</label>
+            <input id="guess" maxlength="300" required>
+            <button type="submit">Submit answer</button>
+          </form>
+          <output id="answer-status" role="status"></output>
+        </div>
+      </section>
+      <section class="panel" id="calendar" aria-labelledby="calendar-heading">
+        <h2 id="calendar-heading">December calendar <span id="release-count"></span></h2>
+        <div class="panel-body">
+          <div class="calendar" id="days" aria-label="December clue dates"></div>
+          <p class="calendar-key"><span>●</span> Released <span>◼</span> Upcoming</p>
+        </div>
+      </section>
+      <section class="panel" id="team" aria-labelledby="team-heading">
+        <h2 id="team-heading">Your team</h2>
+        <div class="panel-body">
+          <form id="enrollment">
+            <label for="team-name">Team name</label>
+            <input id="team-name" maxlength="80" required>
+            <button type="submit">Save team</button>
+          </form>
+          <output id="team-status" role="status"></output>
+          <h3 class="rules-title">How it works</h3>
+          <ul class="rules">
+            <li>Choose a released clue in the December calendar.</li>
+            <li>Save your team name once. We’ll include it with each answer.</li>
+            <li>The team with the most correct answers wins. Results appear in January’s <em>Outbreak</em>.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <small>GBI Advent · 1–31 December</small>
+      <div id="admin" hidden>
+        <button id="copy-clue" type="button">Admin · Copy Slack post</button>
         <output id="clue-status" role="status"></output>
-        <textarea id="clue-draft" aria-label="Slack post" rows="5" readonly hidden></textarea>
+        <textarea id="clue-draft" aria-label="Slack post" rows="4" readonly hidden></textarea>
       </div>
-    </section>
-    <section class="panel" aria-labelledby="archive-title">
-      <h2 id="archive-title">Past clues</h2>
-      <p id="archive-empty">Earlier clues will appear here.</p>
-      <div id="archive" class="archive"></div>
-    </section>
-    <section class="panel team" aria-labelledby="team-title">
-      <h2 id="team-title">Team enrollment</h2>
-      <p>Save your team here, then DM the organisers your enrollment message.</p>
-      <form id="enrollment">
-        <label for="team-name">Team name</label>
-        <input id="team-name" name="team" maxlength="80" required>
-        <button type="submit">Save team</button>
-      </form>
-      <output id="team-status" role="status"></output>
-      <div class="share" id="team-share" hidden>
-        <button type="button" id="copy-team">Copy enrollment DM</button>
-        <output id="enrollment-status" role="status"></output>
-        <textarea id="team-draft" aria-label="Enrollment message" rows="3" readonly hidden></textarea>
-      </div>
-    </section>
-    <footer>1–31 December · London time</footer>
+    </footer>
   </main>
 </body>
 </html>

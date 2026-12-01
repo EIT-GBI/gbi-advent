@@ -1,6 +1,6 @@
-# Pathogen Advent
+# GBI Advent
 
-A December 2026 Advent calendar for Parts Lab. Entrants DM the organisers with their guesses and team enrollments. The browser stores each visitor's team name locally and prepares a Slack DM. The organisers keep the shared roster in Slack.
+A December 2026 Advent calendar for GBI. Teams save their team name on the device and submit their answers in the calendar. December submissions include the team name, day, clue date, and answer. The organisers tally correct answers and announce the result in January’s Outbreak.
 
 ## Run locally
 
@@ -10,8 +10,10 @@ Use Node.js 22 or later. Run `node scripts/calendar.mjs build` from the reposito
 
 Use `node scripts/calendar.mjs edit DAY` to change a clue or answer, and `node scripts/calendar.mjs answer DAY` to read the answer key. The repository stores both fields in reversible Base64. Anyone with repository access can decode them. The Pages build includes only clues through the current London date.
 
-Use **Copy Slack post** on the daily clue to prepare the channel message. Paste the message into Slack and review it before sending. Use **Copy enrollment DM** to prepare a team enrollment for the organisers.
+Use **Admin · Copy Slack post** in the footer to prepare the current day's channel message. The post links to the app for submissions.
+
+The answer form uses the same Formspree endpoint as cire.works. Find Advent submissions in the Formspree inbox by the `GBI Advent 2026` challenge field or the `GBI Advent · Day` subject. Use the team name and day to group entries when tallying. To dedicate a separate Formspree form to Advent, change the action on `#answer-form` in `site/index.html`.
 
 ## GitHub Pages
 
-In the repository settings, select **GitHub Actions** as the Pages publishing source. The workflow builds on pushes to `main`, runs twice near London midnight each day in December, and supports manual runs. GitHub schedules may run after the configured time.
+GitHub Actions builds on pushes to `main`, runs twice near London midnight each day in December, and supports manual runs. GitHub schedules may run after the configured time.
