@@ -8,10 +8,10 @@ Use Node.js 22 or later. Run `node scripts/calendar.mjs build` from the reposito
 
 ## Organise the calendar
 
-Use `node scripts/calendar.mjs edit DAY` to change a clue or answer, and `node scripts/calendar.mjs answer DAY` to read the answer key. The private repository stores both fields in reversible Base64. The build publishes only clues through the current London date. The answer key and future clues stay in the repository.
+Use `node scripts/calendar.mjs edit DAY` to change a clue or answer, and `node scripts/calendar.mjs answer DAY` to read the answer key. The repository stores both fields in reversible Base64. Anyone with repository access can decode them. The Pages build includes only clues through the current London date.
 
 Use **Copy Slack post** on the daily clue to prepare the channel message. Paste the message into Slack and review it before sending. Use **Copy enrollment DM** to prepare a team enrollment for the organisers.
 
 ## GitHub Pages
 
-In the repository settings, select **GitHub Actions** as the Pages publishing source. The workflow builds on pushes to `main`, runs twice near London midnight each day in December, and supports manual runs. Set the Pages visibility to private if the organisation makes that option available. GitHub schedules may run after the configured time.
+In the repository settings, select **GitHub Actions** as the Pages publishing source. The workflow builds on pushes to `main`, runs twice near London midnight each day in December, and supports manual runs. GitHub schedules may run after the configured time.
