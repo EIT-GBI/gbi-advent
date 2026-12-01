@@ -1,6 +1,6 @@
 # GBI Advent
 
-A [December 2026 Advent calendar for GBI](https://eit-gbi.github.io/gbi-advent/). Play as a team or as an individual. Choose an open date to read its clue. Choose or save a name to submit an answer to today's clue. December submissions include the team name, day, clue date, and answer. The organisers tally correct answers and announce the results in January.
+A [December 2026 Advent calendar for GBI](https://eit-gbi.github.io/gbi-advent/). Play as a team or as an individual. Choose an open date to read its clue. Choose or save a name to submit an answer to today's clue. December submissions include the team name, day, clue date, and answer. The scoring round runs from 1 to 16 December. The 24 December bonus is just for fun. The organisers tally correct answers and announce the results in January.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Use `node scripts/calendar.mjs edit DAY` to change a clue or answer, and `node s
 
 Use **Admin · Copy Slack post** in the footer to prepare the current day's channel message. The post links to the app for submissions.
 
-Open `gbi_advent_answers` in the Supabase Table Editor or export its rows for scoring. Each row includes the team, clue day, answer and timestamp. Earlier Formspree answers stay in the Formspree inbox.
+Open `gbi_advent_answers` in the Supabase Table Editor or export its rows for scoring. Filter `counts_towards_score` to `true` when tallying. Each row includes the team, clue day, answer and timestamp. Earlier Formspree answers stay in the Formspree inbox.
 
 ## Supabase
 
@@ -20,6 +20,6 @@ Use a Supabase Free project. Run `supabase/teams.sql`, then `supabase/answers.sq
 
 ## GitHub Pages
 
-GitHub Actions builds on pushes to `main`, runs twice near London midnight each day in December, and supports manual runs. GitHub schedules may run after the configured time.
+GitHub Actions builds on pushes to `main`, runs twice near London midnight on clue dates, and supports manual runs. GitHub schedules may run after the configured time.
 
 Pokémon base stats come from the [PokéAPI Pokémon endpoint](https://pokeapi.co/api/v2/pokemon/1/). Calendar icons are hosted by the [PokéAPI sprites project](https://github.com/PokeAPI/sprites/tree/97d1af6e69e0ca7b988526c1722d4e7f63ab5790/sprites/pokemon/versions/generation-vii/icons).

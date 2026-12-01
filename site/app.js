@@ -1,36 +1,22 @@
-const pokemonByDate = [
-  { id: 1, name: 'Bulbasaur', types: 'Grass · Poison', stats: [45, 49, 49, 65, 65, 45] },
-  { id: 4, name: 'Charmander', types: 'Fire', stats: [39, 52, 43, 60, 50, 65] },
-  { id: 7, name: 'Squirtle', types: 'Water', stats: [44, 48, 65, 50, 64, 43] },
-  { id: 39, name: 'Jigglypuff', types: 'Normal · Fairy', stats: [115, 45, 20, 45, 25, 20] },
-  { id: 37, name: 'Vulpix', types: 'Fire', stats: [38, 41, 40, 50, 65, 65] },
-  { id: 35, name: 'Clefairy', types: 'Fairy', stats: [70, 45, 48, 60, 65, 35] },
-  { id: 54, name: 'Psyduck', types: 'Water', stats: [50, 52, 48, 65, 50, 55] },
-  { id: 58, name: 'Growlithe', types: 'Fire', stats: [55, 70, 45, 70, 50, 60] },
-  { id: 131, name: 'Lapras', types: 'Water · Ice', stats: [130, 85, 80, 85, 95, 60] },
-  { id: 143, name: 'Snorlax', types: 'Normal', stats: [160, 110, 65, 65, 110, 30] },
-  { id: 175, name: 'Togepi', types: 'Fairy', stats: [35, 20, 65, 40, 65, 20] },
-  { id: 179, name: 'Mareep', types: 'Electric', stats: [55, 40, 40, 65, 45, 35] },
-  { id: 194, name: 'Wooper', types: 'Water · Ground', stats: [55, 45, 45, 25, 25, 15] },
-  { id: 216, name: 'Teddiursa', types: 'Normal', stats: [60, 80, 50, 50, 50, 40] },
-  { id: 225, name: 'Delibird', types: 'Ice · Flying', stats: [45, 55, 45, 65, 45, 75] },
-  { id: 220, name: 'Swinub', types: 'Ice · Ground', stats: [50, 50, 40, 30, 30, 50] },
-  { id: 234, name: 'Stantler', types: 'Normal', stats: [73, 95, 62, 85, 65, 85] },
-  { id: 363, name: 'Spheal', types: 'Ice · Water', stats: [70, 40, 50, 55, 50, 25] },
-  { id: 393, name: 'Piplup', types: 'Water', stats: [53, 51, 53, 61, 56, 40] },
-  { id: 427, name: 'Buneary', types: 'Normal', stats: [55, 66, 44, 44, 56, 85] },
-  { id: 459, name: 'Snover', types: 'Grass · Ice', stats: [60, 62, 50, 62, 60, 40] },
-  { id: 471, name: 'Glaceon', types: 'Ice', stats: [65, 60, 110, 130, 95, 65] },
-  { id: 613, name: 'Cubchoo', types: 'Ice', stats: [55, 70, 40, 60, 40, 40] },
-  { id: 133, name: 'Eevee', types: 'Normal', stats: [55, 55, 50, 45, 65, 55] },
-  { id: 25, name: 'Pikachu', types: 'Electric', stats: [35, 55, 40, 50, 50, 90] },
-  { id: 582, name: 'Vanillite', types: 'Ice', stats: [36, 50, 50, 65, 60, 44] },
-  { id: 587, name: 'Emolga', types: 'Electric · Flying', stats: [55, 75, 60, 75, 60, 103] },
-  { id: 698, name: 'Amaura', types: 'Rock · Ice', stats: [77, 59, 50, 67, 63, 46] },
-  { id: 722, name: 'Rowlet', types: 'Grass · Flying', stats: [68, 55, 55, 50, 50, 42] },
-  { id: 728, name: 'Popplio', types: 'Water', stats: [50, 54, 54, 66, 56, 40] },
-  { id: 778, name: 'Mimikyu', types: 'Ghost · Fairy', stats: [55, 90, 80, 50, 105, 96] },
-]
+const pokemonByDate = {
+  1: { id: 1, name: 'Bulbasaur', types: 'Grass · Poison', stats: [45, 49, 49, 65, 65, 45] },
+  2: { id: 4, name: 'Charmander', types: 'Fire', stats: [39, 52, 43, 60, 50, 65] },
+  3: { id: 7, name: 'Squirtle', types: 'Water', stats: [44, 48, 65, 50, 64, 43] },
+  4: { id: 39, name: 'Jigglypuff', types: 'Normal · Fairy', stats: [115, 45, 20, 45, 25, 20] },
+  5: { id: 37, name: 'Vulpix', types: 'Fire', stats: [38, 41, 40, 50, 65, 65] },
+  6: { id: 35, name: 'Clefairy', types: 'Fairy', stats: [70, 45, 48, 60, 65, 35] },
+  7: { id: 54, name: 'Psyduck', types: 'Water', stats: [50, 52, 48, 65, 50, 55] },
+  8: { id: 58, name: 'Growlithe', types: 'Fire', stats: [55, 70, 45, 70, 50, 60] },
+  9: { id: 131, name: 'Lapras', types: 'Water · Ice', stats: [130, 85, 80, 85, 95, 60] },
+  10: { id: 143, name: 'Snorlax', types: 'Normal', stats: [160, 110, 65, 65, 110, 30] },
+  11: { id: 175, name: 'Togepi', types: 'Fairy', stats: [35, 20, 65, 40, 65, 20] },
+  12: { id: 179, name: 'Mareep', types: 'Electric', stats: [55, 40, 40, 65, 45, 35] },
+  13: { id: 194, name: 'Wooper', types: 'Water · Ground', stats: [55, 45, 45, 25, 25, 15] },
+  14: { id: 216, name: 'Teddiursa', types: 'Normal', stats: [60, 80, 50, 50, 50, 40] },
+  15: { id: 225, name: 'Delibird', types: 'Ice · Flying', stats: [45, 55, 45, 65, 45, 75] },
+  16: { id: 220, name: 'Swinub', types: 'Ice · Ground', stats: [50, 50, 40, 30, 30, 50] },
+  24: { id: 25, name: 'Pikachu', types: 'Electric', stats: [35, 55, 40, 50, 50, 90] },
+}
 const pokemonSprites = 'https://raw.githubusercontent.com/PokeAPI/sprites/97d1af6e69e0ca7b988526c1722d4e7f63ab5790/sprites/pokemon/versions/generation-vii/icons/'
 const statLabels = ['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed']
 
@@ -44,6 +30,7 @@ const pokemonTrigger = byId('pokemon-trigger')
 const statsPanel = byId('pokemon-stats')
 let statsPinned = false
 const today = londonDate.format(new Date())
+const scheduledDays = new Set(window.adventDays ?? [])
 const released = (window.publishedClues ?? []).filter(entry => entry.release <= today)
 const cluesByDay = new Map(released.map(entry => [entry.day, entry]))
 const dateButtons = new Map()
@@ -118,7 +105,7 @@ function renderSpeaker(entry) {
   byId('clue-dialogue').classList.toggle('pokemon-speaking', Boolean(entry))
   if (!entry) return
 
-  const pokemon = pokemonByDate[entry.day - 1]
+  const pokemon = pokemonByDate[entry.day]
   byId('pokemon-portrait').src = pokemonSprites + pokemon.id + '.png'
   pokemonTrigger.setAttribute('aria-label', pokemon.name + ' stats')
   byId('pokemon-name').textContent = pokemon.name
@@ -191,24 +178,26 @@ function renderCalendar() {
     const entry = cluesByDay.get(day)
     const tile = document.createElement(entry ? 'button' : 'span')
     tile.className = 'date'
-    const { id: pokemonId, name: pokemonName } = pokemonByDate[day - 1]
+    const pokemon = scheduledDays.has(day) ? pokemonByDate[day] : undefined
     const number = document.createElement('span')
     number.textContent = day
-    const sprite = document.createElement('img')
-    sprite.className = 'date-sprite'
-    sprite.alt = entry ? '' : pokemonName
-    sprite.width = 40
-    sprite.height = 30
-    sprite.decoding = 'async'
-    sprite.onerror = () => { sprite.hidden = true }
-    sprite.src = pokemonSprites + pokemonId + '.png'
-    tile.append(number, sprite)
-    tile.title = pokemonName
-    if (day === 24 || day === 25) tile.classList.add('date-festive')
+    tile.append(number)
+    if (pokemon) {
+      const sprite = document.createElement('img')
+      sprite.className = 'date-sprite'
+      sprite.alt = entry ? '' : pokemon.name
+      sprite.width = 40
+      sprite.height = 30
+      sprite.decoding = 'async'
+      sprite.onerror = () => { sprite.hidden = true }
+      sprite.src = pokemonSprites + pokemon.id + '.png'
+      tile.append(sprite)
+    }
+    if (day === 24) tile.classList.add('date-festive')
     if (entry) {
       tile.type = 'button'
       tile.classList.add('date-open')
-      tile.setAttribute('aria-label', dateLabel(entry.release) + ' · ' + pokemonName)
+      tile.setAttribute('aria-label', dateLabel(entry.release) + ' · ' + pokemon.name)
       if (entry === current) {
         tile.classList.add('date-today')
         tile.setAttribute('aria-current', 'date')
@@ -219,7 +208,8 @@ function renderCalendar() {
       }
       dateButtons.set(day, tile)
     } else {
-      tile.title = pokemonName + ' · Upcoming clue'
+      tile.title = pokemon ? pokemon.name + ' · Upcoming clue' : 'No clue'
+      if (!pokemon) tile.classList.add('date-empty')
     }
     calendar.append(tile)
   }
@@ -382,7 +372,9 @@ answerForm.addEventListener('submit', async event => {
     if (selectedName() === name) chooseParticipant(registeredTeam)
     guess.value = ''
     renderRoster()
-    answerStatus.textContent = 'Answer received for Day ' + current.day + '.'
+    answerStatus.textContent = current.bonus
+      ? 'Happy CRISPR-Mas!'
+      : 'Answer received for Day ' + current.day + '.'
   } catch {
     answerStatus.textContent = 'The answer could not be sent. Please try again.'
   } finally {

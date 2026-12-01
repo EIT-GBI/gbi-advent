@@ -8,21 +8,24 @@ const rows = JSON.parse(await readFile(calendarFile, 'utf8'))
 const encode = text => Buffer.from(text, 'utf8').toString('base64')
 const decode = text => Buffer.from(text, 'base64').toString('utf8')
 const london = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' })
+const bonusDay = 24
+const scheduledDays = rows.flatMap((row, index) => row ? [index + 1] : [])
 const command = process.argv[2]
 const argument = process.argv[3]
 
 if (command === 'build') {
   const cutoff = argument ?? london.format(new Date())
   if (!/^\d{4}-\d{2}-\d{2}$/.test(cutoff)) throw new Error('Use YYYY-MM-DD.')
-  const clues = rows.flatMap(([clue], index) => {
-    const day = index + 1
+  const clues = scheduledDays.flatMap(day => {
+    const [clue] = rows[day - 1]
     const release = '2026-12-' + String(day).padStart(2, '0')
-    return release <= cutoff ? [{ day, release, clue: decode(clue) }] : []
+    return release <= cutoff ? [{ day, release, clue: decode(clue), bonus: day === bonusDay }] : []
   })
   const destination = new URL('_site/', root)
   await mkdir(destination, { recursive: true })
   await cp(new URL('site/', root), destination, { recursive: true })
-  await writeFile(new URL('clues.js', destination), 'window.publishedClues = ' + JSON.stringify(clues) + '\n')
+  await writeFile(new URL('clues.js', destination), 'window.adventDays = ' + JSON.stringify(scheduledDays)
+    + '\nwindow.publishedClues = ' + JSON.stringify(clues) + '\n')
   const url = process.env.SUPABASE_URL ?? ''
   const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? ''
   if ((url || key) && (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))) {
@@ -45,7 +48,7 @@ if (command === 'build') {
   console.log('Built ' + clues.length + ' clues through ' + cutoff + '.')
 } else if (command === 'edit' || command === 'answer') {
   const day = Number(argument)
-  if (!Number.isInteger(day) || day < 1 || day > rows.length) throw new Error('Choose a day from 1 to 31.')
+  if (!scheduledDays.includes(day)) throw new Error('Choose a clue day from 1 to 16, or 24.')
   const [oldClue, oldAnswer] = rows[day - 1].map(decode)
   if (command === 'answer') {
     console.log(oldClue + '\n' + oldAnswer)
