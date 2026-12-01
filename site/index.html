@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>Pathogen Advent</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./clues.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="tree" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="lab">Parts Lab · December 2026</p>
+      <h1>Pathogen<br>Advent</h1>
+      <p class="intro">A clue each day. DM the organisers with your guesses. The winner will be announced in January’s Outbreak.</p>
+    </header>
+    <section class="panel daily" aria-labelledby="daily-title">
+      <p id="daily-date" class="date">December 2026</p>
+      <h2 id="daily-title">Today’s clue</h2>
+      <p id="daily-clue">Loading the calendar…</p>
+      <div class="share" id="clue-share" hidden>
+        <button type="button" id="copy-clue">Copy Slack post</button>
+        <output id="clue-status" role="status"></output>
+        <textarea id="clue-draft" aria-label="Slack post" rows="5" readonly hidden></textarea>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="archive-title">
+      <h2 id="archive-title">Past clues</h2>
+      <p id="archive-empty">Earlier clues will appear here.</p>
+      <div id="archive" class="archive"></div>
+    </section>
+    <section class="panel team" aria-labelledby="team-title">
+      <h2 id="team-title">Team enrollment</h2>
+      <p>Save your team here, then DM the organisers your enrollment message.</p>
+      <form id="enrollment">
+        <label for="team-name">Team name</label>
+        <input id="team-name" name="team" maxlength="80" required>
+        <button type="submit">Save team</button>
+      </form>
+      <output id="team-status" role="status"></output>
+      <div class="share" id="team-share" hidden>
+        <button type="button" id="copy-team">Copy enrollment DM</button>
+        <output id="enrollment-status" role="status"></output>
+        <textarea id="team-draft" aria-label="Enrollment message" rows="3" readonly hidden></textarea>
+      </div>
+    </section>
+    <footer>1–31 December · London time</footer>
+  </main>
+</body>
+</html>

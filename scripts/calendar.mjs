@@ -1,0 +1,46 @@
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createInterface } from 'node:readline/promises'
+
+const root = new URL('../', import.meta.url)
+const calendarFile = new URL('calendar.encoded.json', root)
+const rows = JSON.parse(await readFile(calendarFile, 'utf8'))
+const encode = text => Buffer.from(text, 'utf8').toString('base64')
+const decode = text => Buffer.from(text, 'base64').toString('utf8')
+const london = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' })
+const command = process.argv[2]
+const argument = process.argv[3]
+
+if (command === 'build') {
+  const cutoff = argument ?? london.format(new Date())
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cutoff)) throw new Error('Use YYYY-MM-DD.')
+  const clues = rows.flatMap(([clue], index) => {
+    const day = index + 1
+    const release = '2026-12-' + String(day).padStart(2, '0')
+    return release <= cutoff ? [{ day, release, clue: decode(clue) }] : []
+  })
+  const destination = new URL('_site/', root)
+  await mkdir(destination, { recursive: true })
+  await cp(new URL('site/', root), destination, { recursive: true })
+  await writeFile(new URL('clues.js', destination), 'window.publishedClues = ' + JSON.stringify(clues) + '\n')
+  console.log('Built ' + clues.length + ' clues through ' + cutoff + '.')
+} else if (command === 'edit' || command === 'answer') {
+  const day = Number(argument)
+  if (!Number.isInteger(day) || day < 1 || day > rows.length) throw new Error('Choose a day from 1 to 31.')
+  const [oldClue, oldAnswer] = rows[day - 1].map(decode)
+  if (command === 'answer') {
+    console.log(oldClue + '\n' + oldAnswer)
+  } else {
+    const prompt = createInterface({ input: process.stdin, output: process.stdout })
+    try {
+      const clue = (await prompt.question('New clue (Enter keeps the current clue)\n')).trim() || oldClue
+      const answer = (await prompt.question('New answer (Enter keeps the current answer)\n')).trim() || oldAnswer
+      rows[day - 1] = [encode(clue), encode(answer)]
+      const json = '[\n' + rows.map(row => '  ' + JSON.stringify(row)).join(',\n') + '\n]\n'
+      await writeFile(calendarFile, json)
+    } finally {
+      prompt.close()
+    }
+  }
+} else {
+  throw new Error('Use build [YYYY-MM-DD], edit DAY, or answer DAY.')
+}
