@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { createInterface } from 'node:readline/promises'
 
 const root = new URL('../', import.meta.url)
@@ -22,6 +23,14 @@ if (command === 'build') {
   await mkdir(destination, { recursive: true })
   await cp(new URL('site/', root), destination, { recursive: true })
   await writeFile(new URL('clues.js', destination), 'window.publishedClues = ' + JSON.stringify(clues) + '\n')
+  const assets = ['style.css', 'clues.js', 'app.js']
+  let html = await readFile(new URL('index.html', destination), 'utf8')
+  for (const asset of assets) {
+    const bytes = await readFile(new URL(asset, destination))
+    const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
+    html = html.replace('./' + asset + '"', './' + asset + '?v=' + version + '"')
+  }
+  await writeFile(new URL('index.html', destination), html)
   console.log('Built ' + clues.length + ' clues through ' + cutoff + '.')
 } else if (command === 'edit' || command === 'answer') {
   const day = Number(argument)
