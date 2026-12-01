@@ -21,3 +21,5 @@ Use a Supabase Free project. Run `supabase/teams.sql`, then `supabase/answers.sq
 ## GitHub Pages
 
 GitHub Actions builds on pushes to `main`, runs twice near London midnight each day in December, and supports manual runs. GitHub schedules may run after the configured time.
+
+Calendar icons are hosted by the [PokéAPI sprites project](https://github.com/PokeAPI/sprites/tree/97d1af6e69e0ca7b988526c1722d4e7f63ab5790/sprites/pokemon/versions/generation-vii/icons).

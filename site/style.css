@@ -102,17 +102,22 @@ button:disabled { cursor: default; opacity: .65; }
 .weekdays, .dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .26rem; text-align: center; }
 .weekdays { margin-bottom: .28rem; color: #62634e; font-size: .72rem; font-weight: 800; }
 .date {
-  display: grid;
-  place-items: center;
-  height: clamp(1.85rem, 7vw, 2.3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 3rem;
   border: 1px solid #e9e1cb;
   border-radius: .36rem;
   background: #f7f0df;
   color: #6d6956;
-  padding: 0;
-  font: 600 1.05rem var(--display);
+  padding: .14rem .06rem;
+  font: 600 1rem/.95 var(--display);
   font-variant-numeric: tabular-nums;
 }
+.date-sprite { width: min(100%, 40px); height: auto; aspect-ratio: 4 / 3; object-fit: contain; image-rendering: pixelated; }
+.date:not(.date-open) .date-sprite { opacity: .8; }
 .date-placeholder { border: 0; background: transparent; }
 .date-open { border-color: #a9c5ad; background: var(--sage); color: var(--pine); }
 .date-open:hover { border-color: var(--pine); }

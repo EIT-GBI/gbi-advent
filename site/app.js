@@ -1,3 +1,14 @@
+const pokemonByDate = [
+  [1, 'Bulbasaur'], [4, 'Charmander'], [7, 'Squirtle'], [39, 'Jigglypuff'], [37, 'Vulpix'],
+  [35, 'Clefairy'], [54, 'Psyduck'], [58, 'Growlithe'], [131, 'Lapras'], [143, 'Snorlax'],
+  [175, 'Togepi'], [179, 'Mareep'], [194, 'Wooper'], [216, 'Teddiursa'], [225, 'Delibird'],
+  [220, 'Swinub'], [234, 'Stantler'], [363, 'Spheal'], [393, 'Piplup'], [427, 'Buneary'],
+  [459, 'Snover'], [471, 'Glaceon'], [613, 'Cubchoo'], [133, 'Eevee'], [25, 'Pikachu'],
+  [582, 'Vanillite'], [587, 'Emolga'], [698, 'Amaura'], [722, 'Rowlet'], [728, 'Popplio'],
+  [778, 'Mimikyu'],
+]
+const pokemonSprites = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@97d1af6e69e0ca7b988526c1722d4e7f63ab5790/sprites/pokemon/versions/generation-vii/icons/'
+
 const londonDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' })
 const labelDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London', day: 'numeric', month: 'long',
@@ -96,12 +107,24 @@ function renderCalendar() {
     const entry = cluesByDay.get(day)
     const tile = document.createElement(entry ? 'button' : 'span')
     tile.className = 'date'
-    tile.textContent = day
+    const [pokemonId, pokemonName] = pokemonByDate[day - 1]
+    const number = document.createElement('span')
+    number.textContent = day
+    const sprite = document.createElement('img')
+    sprite.className = 'date-sprite'
+    sprite.alt = entry ? '' : pokemonName
+    sprite.width = 40
+    sprite.height = 30
+    sprite.decoding = 'async'
+    sprite.onerror = () => { sprite.hidden = true }
+    sprite.src = pokemonSprites + pokemonId + '.png'
+    tile.append(number, sprite)
+    tile.title = pokemonName
     if (day === 24 || day === 25) tile.classList.add('date-festive')
     if (entry) {
       tile.type = 'button'
       tile.classList.add('date-open')
-      tile.setAttribute('aria-label', dateLabel(entry.release))
+      tile.setAttribute('aria-label', dateLabel(entry.release) + ' · ' + pokemonName)
       if (entry === current) {
         tile.classList.add('date-today')
         tile.setAttribute('aria-current', 'date')
@@ -112,7 +135,7 @@ function renderCalendar() {
       }
       dateButtons.set(day, tile)
     } else {
-      tile.title = 'Upcoming clue'
+      tile.title = pokemonName + ' · Upcoming clue'
     }
     calendar.append(tile)
   }
