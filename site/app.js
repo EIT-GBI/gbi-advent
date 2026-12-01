@@ -7,7 +7,7 @@ const pokemonByDate = [
   [582, 'Vanillite'], [587, 'Emolga'], [698, 'Amaura'], [722, 'Rowlet'], [728, 'Popplio'],
   [778, 'Mimikyu'],
 ]
-const pokemonSprites = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@97d1af6e69e0ca7b988526c1722d4e7f63ab5790/sprites/pokemon/versions/generation-vii/icons/'
+const pokemonSprites = 'https://raw.githubusercontent.com/PokeAPI/sprites/97d1af6e69e0ca7b988526c1722d4e7f63ab5790/sprites/pokemon/versions/generation-vii/icons/'
 
 const londonDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' })
 const labelDate = new Intl.DateTimeFormat('en-GB', {
