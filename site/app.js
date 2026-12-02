@@ -35,7 +35,8 @@ const released = (window.publishedClues ?? []).filter(entry => entry.release <= 
 const cluesByDay = new Map(released.map(entry => [entry.day, entry]))
 const dateButtons = new Map()
 const current = released.find(entry => entry.release === today)
-let openClue = current ?? released.at(-1)
+const awaitingClue = !current && today.startsWith('2026-12-') && scheduledDays.has(Number(today.slice(-2)))
+let openClue = current ?? (awaitingClue ? undefined : released.at(-1))
 let chosenName = ''
 const gameEnded = today > '2026-12-31'
 const roster = window.adventRoster
@@ -153,6 +154,9 @@ function renderClue() {
   if (openClue) {
     title.textContent = dateLabel(openClue.release)
     text.textContent = openClue.clue
+  } else if (awaitingClue) {
+    title.textContent = dateLabel(today)
+    text.textContent = 'Today’s clue is awaiting publication. Refresh to check again.'
   } else if (today < '2026-12-01') {
     text.textContent = 'The first clue opens on 1 December.'
   } else if (gameEnded) {
