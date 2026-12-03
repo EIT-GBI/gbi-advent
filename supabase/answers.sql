@@ -26,7 +26,6 @@ security definer
 set search_path = ''
 as $$
 declare
-  london_today date := (statement_timestamp() at time zone 'Europe/London')::date;
   entered_team text := btrim(p_team_name);
   entered_answer text := btrim(p_answer);
   registered_team text;
@@ -39,13 +38,6 @@ begin
     or entered_answer !~ '[^[:space:]]'
   then
     raise exception 'Enter a team name and an answer.' using errcode = '22023';
-  end if;
-
-  if london_today not between date '2026-12-01' and date '2026-12-31'
-    or p_day is distinct from extract(day from london_today)::integer
-    or (p_day not between 1 and 16 and p_day <> 24)
-  then
-    raise exception 'Submissions are open for today''s clue.' using errcode = '22023';
   end if;
 
   insert into public.gbi_advent_teams (name) values (entered_team) on conflict do nothing;

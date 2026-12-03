@@ -68,11 +68,11 @@ function selectedName() {
 
 function updateFields() {
   const name = selectedName()
-  const canAnswer = Boolean(current && openClue === current && name && roster)
+  const canAnswer = Boolean(openClue && name && roster)
   answerPanel.hidden = !canAnswer
   guess.disabled = !canAnswer
   answerButton.disabled = !canAnswer || sending
-  byId('answer-context').textContent = name ? 'Answering as ' + name + '.' : ''
+  byId('answer-context').textContent = canAnswer ? dateLabel(openClue.release) + ' · Answering as ' + name + '.' : ''
   for (const [key, button] of teamButtons) {
     button.setAttribute('aria-pressed', String(key === teamKey(name)))
   }
@@ -207,7 +207,10 @@ function renderCalendar() {
         tile.setAttribute('aria-current', 'date')
       }
       tile.onclick = () => {
+        if (sending || entry === openClue) return
         openClue = entry
+        guess.value = ''
+        answerStatus.textContent = ''
         renderClue()
       }
       dateButtons.set(day, tile)
@@ -336,7 +339,8 @@ teamForm.addEventListener('submit', async event => {
 answerForm.addEventListener('submit', async event => {
   event.preventDefault()
   const name = selectedName()
-  if (sending || !current || openClue !== current || !name || !roster) return
+  const clue = openClue
+  if (sending || !clue || !name || !roster) return
   const answer = guess.value.trim()
   if (!answer) {
     answerStatus.textContent = 'Enter an answer.'
@@ -345,11 +349,12 @@ answerForm.addEventListener('submit', async event => {
   }
 
   const team = teamNames.get(teamKey(name)) ?? name
-  if (!pendingSubmission || teamKey(pendingSubmission.p_team_name) !== teamKey(team) || pendingSubmission.p_answer !== answer) {
+  if (!pendingSubmission || pendingSubmission.p_day !== clue.day ||
+      teamKey(pendingSubmission.p_team_name) !== teamKey(team) || pendingSubmission.p_answer !== answer) {
     pendingSubmission = {
       p_submission_id: crypto.randomUUID(),
       p_team_name: team,
-      p_day: current.day,
+      p_day: clue.day,
       p_answer: answer,
     }
   }
@@ -376,9 +381,9 @@ answerForm.addEventListener('submit', async event => {
     if (selectedName() === name) chooseParticipant(registeredTeam)
     guess.value = ''
     renderRoster()
-    answerStatus.textContent = current.bonus
+    answerStatus.textContent = clue.bonus
       ? 'Happy CRISPR-Mas!'
-      : 'Answer received for Day ' + current.day + '.'
+      : 'Answer received for ' + dateLabel(clue.release) + '.'
   } catch {
     answerStatus.textContent = 'The answer could not be sent. Please try again.'
   } finally {

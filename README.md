@@ -1,6 +1,6 @@
 # GBI Advent
 
-A [December 2026 Advent calendar for GBI](https://eit-gbi.github.io/gbi-advent/). Play as a team or as an individual. Choose an open date to read its clue. Choose or save a name to submit an answer to today's clue. December submissions include the team name, day, clue date, and answer. The scoring round runs from 1 to 16 December. The 24 December bonus is just for fun. The organisers tally correct answers and announce the results in January.
+A [December 2026 Advent calendar for GBI](https://eit-gbi.github.io/gbi-advent/). Play as a team or as an individual. Choose a released date to read its clue. Choose or save a name to submit an answer for that date. Entries include the team name, clue day, answer and submission timestamp. The scoring round covers the clues from 1 to 16 December. The 24 December bonus is just for fun. The organisers tally correct answers and announce the results in January.
 
 ## Run locally
 
