@@ -34,9 +34,12 @@ const scheduledDays = new Set(window.adventDays ?? [])
 const released = (window.publishedClues ?? []).filter(entry => entry.release <= today)
 const cluesByDay = new Map(released.map(entry => [entry.day, entry]))
 const dateButtons = new Map()
-const current = released.find(entry => entry.release === today)
-const awaitingClue = !current && today.startsWith('2026-12-') && scheduledDays.has(Number(today.slice(-2)))
-let openClue = current ?? (awaitingClue ? undefined : released.at(-1))
+const dateForDay = day => '2026-12-' + String(day).padStart(2, '0')
+const todayDay = today.startsWith('2026-12-') ? Number(today.slice(-2)) : undefined
+const scheduledToday = scheduledDays.has(todayDay)
+const dailyClueSource = 'https://raw.githubusercontent.com/EIT-GBI/gbi-advent/main/daily-clues/'
+let current = cluesByDay.get(todayDay)
+let openClue = current ?? (scheduledToday ? undefined : released.at(-1))
 let chosenName = ''
 const gameEnded = today > '2026-12-31'
 const roster = window.adventRoster
@@ -154,9 +157,9 @@ function renderClue() {
   if (openClue) {
     title.textContent = dateLabel(openClue.release)
     text.textContent = openClue.clue
-  } else if (awaitingClue) {
+  } else if (scheduledToday) {
     title.textContent = dateLabel(today)
-    text.textContent = 'Today’s clue is awaiting publication. Refresh to check again.'
+    text.textContent = 'Loading today’s clue…'
   } else if (today < '2026-12-01') {
     text.textContent = 'The first clue opens on 1 December.'
   } else if (gameEnded) {
@@ -171,6 +174,8 @@ function renderClue() {
 
 function renderCalendar() {
   const calendar = byId('calendar-dates')
+  calendar.replaceChildren()
+  dateButtons.clear()
   const firstWeekday = (new Date('2026-12-01T12:00:00Z').getUTCDay() + 6) % 7
   for (let slot = 0; slot < firstWeekday; slot++) {
     const blank = document.createElement('span')
@@ -219,6 +224,39 @@ function renderCalendar() {
       if (!pokemon) tile.classList.add('date-empty')
     }
     calendar.append(tile)
+  }
+}
+
+async function loadMissingClues() {
+  const missing = [...scheduledDays].filter(day => dateForDay(day) <= today && !cluesByDay.has(day))
+  if (missing.length === 0) return
+
+  const fetched = await Promise.allSettled(missing.map(async day => {
+    const filename = String(day).padStart(2, '0') + '.txt'
+    const response = await fetch(dailyClueSource + filename, { signal: AbortSignal.timeout(8_000) })
+    if (!response.ok) throw new Error('Clue request failed.')
+    const encodedClue = (await response.text()).trim()
+    const clue = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(encodedClue), byte => byte.charCodeAt(0)))
+    if (!clue.trim()) throw new Error('Clue is empty.')
+    return { day, release: dateForDay(day), clue, bonus: day === 24 }
+  }))
+
+  let updated = false
+  for (const result of fetched) {
+    if (result.status === 'fulfilled') {
+      cluesByDay.set(result.value.day, result.value)
+      updated = true
+    }
+  }
+  if (updated) {
+    current = cluesByDay.get(todayDay)
+    openClue ??= current ?? (scheduledToday ? undefined : cluesByDay.get(Math.max(...cluesByDay.keys())))
+    renderCalendar()
+    renderClue()
+    updateSlackDraft()
+  }
+  if (scheduledToday && !openClue) {
+    byId('clue-text').textContent = 'Today’s clue couldn’t load. The calendar will try again shortly.'
   }
 }
 
@@ -393,7 +431,8 @@ answerForm.addEventListener('submit', async event => {
   }
 })
 
-if (current) {
+function updateSlackDraft() {
+  if (!current) return
   byId('admin').hidden = false
   const draft = byId('clue-draft')
   const pageUrl = new URL(window.location.pathname, window.location.href)
@@ -411,6 +450,11 @@ if (current) {
   }
 }
 
+updateSlackDraft()
+void loadMissingClues()
+
 setInterval(() => {
-  if (!sending && londonDate.format(new Date()) !== today) window.location.reload()
+  if (sending) return
+  if (londonDate.format(new Date()) !== today) window.location.reload()
+  else void loadMissingClues()
 }, 60_000)

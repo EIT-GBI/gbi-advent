@@ -10,10 +10,22 @@ const decode = text => Buffer.from(text, 'base64').toString('utf8')
 const london = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' })
 const bonusDay = 24
 const scheduledDays = rows.flatMap((row, index) => row ? [index + 1] : [])
+const dailyClueDirectory = new URL('daily-clues/', root)
+const dailyClueFile = day => new URL(String(day).padStart(2, '0') + '.txt', dailyClueDirectory)
+const writeDailyClue = day => writeFile(dailyClueFile(day), rows[day - 1][0] + '\n')
 const command = process.argv[2]
 const argument = process.argv[3]
 
-if (command === 'build') {
+if (command === 'sync-clues') {
+  await mkdir(dailyClueDirectory, { recursive: true })
+  await Promise.all(scheduledDays.map(writeDailyClue))
+} else if (command === 'build') {
+  for (const day of scheduledDays) {
+    const source = await readFile(dailyClueFile(day), 'utf8').catch(() => '')
+    if (source.trim() !== rows[day - 1][0]) {
+      throw new Error('Daily clue source differs for day ' + day + '. Run node scripts/calendar.mjs sync-clues.')
+    }
+  }
   const cutoff = argument ?? london.format(new Date())
   if (!/^\d{4}-\d{2}-\d{2}$/.test(cutoff)) throw new Error('Use YYYY-MM-DD.')
   const clues = scheduledDays.flatMap(day => {
@@ -60,10 +72,11 @@ if (command === 'build') {
       rows[day - 1] = [encode(clue), encode(answer)]
       const json = '[\n' + rows.map(row => '  ' + JSON.stringify(row)).join(',\n') + '\n]\n'
       await writeFile(calendarFile, json)
+      await writeDailyClue(day)
     } finally {
       prompt.close()
     }
   }
 } else {
-  throw new Error('Use build [YYYY-MM-DD], edit DAY, or answer DAY.')
+  throw new Error('Use build [YYYY-MM-DD], edit DAY, answer DAY, or sync-clues.')
 }
